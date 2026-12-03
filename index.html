@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-WALLET — Admin Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Design Tokens: Dark Navy & Amber-Gold Theme */
+    :root {
+      --bg-deep: #070b14;
+      --bg-panel: #0e1526;
+      --bg-card: #131d33;
+      --bg-card-elevated: #192642;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 158, 11, 0.28);
+      --gold-primary: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-dark: #d97706;
+      --cyan-accent: #22d3ee;
+      --green-ok: #10b981;
+      --red-err: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(34, 211, 238, 0.06), transparent 45%),
+                  var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Admin Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    .login-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .login-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Admin Dashboard Shell */
+    .admin-shell {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .admin-shell.active {
+      display: block;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand-box h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-light);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .brand-box small {
+      color: var(--text-muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-ok);
+      box-shadow: 0 0 8px var(--green-ok);
+      display: inline-block;
+    }
+
+    /* Navigation Tabs */
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.18s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-gold);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #090d16;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .kpi-card small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-card strong {
+      font-size: 25px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--gold-light);
+    }
+
+    /* Section Panels */
+    .section-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .f-group {
+      margin-bottom: 12px;
+    }
+
+    .f-label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .f-input, .f-select, .f-textarea {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 11px 13px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .f-textarea {
+      min-height: 85px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .f-input:focus, .f-select:focus, .f-textarea:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    /* Action Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #090d16;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-green {
+      background: var(--green-ok);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-red {
+      background: var(--red-err);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* List Items */
+    .item-row {
+      background: #0c1222;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .user-click-name {
+      color: var(--cyan-accent);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .t-pending { background: rgba(245, 158, 11, 0.2); color: var(--gold-light); }
+    .t-approved { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .t-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .t-refer { background: rgba(34, 211, 238, 0.16); color: var(--cyan-accent); }
+
+    /* Agents Grid */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .agent-card {
+      background: #0c1222;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert {
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .alert.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .alert.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: #0c1222;
+      border-radius: 14px;
+      border: 1px dashed var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. ADMIN LOGIN SCREEN -->
+  <div id="adminLoginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="login-badge">ADMIN CONTROL PORTAL</div>
+      <div class="login-title">Admin Panel Login</div>
+      <div class="login-sub">অ্যাডমিন জিমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</div>
+      <div id="admLoginAlert" class="alert"></div>
+
+      <div class="f-group">
+        <label class="f-label">Admin Gmail</label>
+        <input type="email" id="admLoginEmail" class="f-input" value="Adminwallet@gmail.com" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">Admin Password</label>
+        <input type="password" id="admLoginPass" class="f-input" placeholder="Enter admin password" />
+      </div>
+      <button type="button" id="btnAdmLogin" class="btn-gold" style="width: 100%;">Login to Admin</button>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN DASHBOARD -->
+  <div id="adminDashboard" class="admin-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <h1>E-WALLET ADMIN PANEL</h1>
+        <small id="admActiveEmailText">
+          <span class="live-dot"></span> Logged in: Adminwallet@gmail.com • Realtime Database Connected
+        </small>
+      </div>
+      <button type="button" id="btnAdmLogout" class="btn-red">Logout</button>
+    </header>
+
+    <!-- Live KPI Summary Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <small>মোট ইউজার (Registered Users)</small>
+        <strong id="kpiTotalUsers">0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>পেন্ডিং ডিপোজিট (Pending Deposits)</small>
+        <strong id="kpiPendingDep">0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>পেন্ডিং উইথড্র (Pending Withdrawals)</small>
+        <strong id="kpiPendingWd">0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>অ্যাক্টিভ এজেন্ট (Active Agents)</small>
+        <strong id="kpiActiveAgents">285</strong>
+      </div>
+    </div>
+
+    <!-- Section Navigation Tabs -->
+    <div class="nav-pills">
+      <button type="button" class="pill-btn active" data-tab="tabDeposits">ডিপোজিট রিকোয়েস্ট</button>
+      <button type="button" class="pill-btn" data-tab="tabWithdraws">উইথড্র রিকোয়েস্ট</button>
+      <button type="button" class="pill-btn" data-tab="tabUsers">ইউজার ও কমিশন</button>
+      <button type="button" class="pill-btn" data-tab="tabAgents">ইউজার অ্যাকাউন্ট (Agents)</button>
+      <button type="button" class="pill-btn" data-tab="tabPaymentConfig">ডিপোজিট নাম্বার ও লিমিট</button>
+      <button type="button" class="pill-btn" data-tab="tabAuthConfig">অ্যাডমিন জিমেইল/পাসওয়ার্ড</button>
+    </div>
+
+    <!-- TAB 1: DEPOSIT REQUESTS -->
+    <section id="tabDeposits" class="section-panel active">
+      <div class="panel-title">
+        <span>ডিপোজিট রিকোয়েস্ট তালিকা (Deposit Requests)</span>
+      </div>
+      <div id="depRequestsList"></div>
+    </section>
+
+    <!-- TAB 2: WITHDRAW REQUESTS -->
+    <section id="tabWithdraws" class="section-panel">
+      <div class="panel-title">
+        <span>উইথড্র রিকোয়েস্ট তালিকা (Withdraw Requests)</span>
+      </div>
+      <div id="wdRequestsList"></div>
+    </section>
+
+    <!-- TAB 3: USERS LIST + REFERRAL COUNT + REFERRAL NOTE EDITOR -->
+    <section id="tabUsers" class="section-panel">
+      <div class="panel-title">
+        <span>সব ইউজার, রেফার তথ্য ও কমিশন (মোট ইউজার: <span id="usersCountInline">0</span>)</span>
+      </div>
+
+      <!-- Referral Note Editor for User App -->
+      <div class="item-row" style="margin-bottom: 16px; border-color: var(--border-gold);">
+        <div style="width: 100%;">
+          <div style="font-weight: 800; color: var(--gold-light); margin-bottom: 6px;">
+            রেফারেল কমিশন নোট পরিবর্তন (ইউজার অ্যাপের রেফার পেজে দেখাবে)
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+            ইউজাররা রেফার করলে কত পার্সেন্ট (যেমন: ৮% কমিশন) এবং কীভাবে পাবে তা এখানে লিখে সেভ করুন।
+          </p>
+          <div id="refNoteAlert" class="alert"></div>
+          <div class="f-group" style="margin-bottom: 8px;">
+            <textarea id="cfgReferralNote" class="f-textarea" placeholder="যেমন: আপনার রেফার লিংক শেয়ার করে বন্ধুদের জয়েন করালে প্রতিটি সফল ডিপোজিটে আপনি পাবেন ৮% ইনস্ট্যান্ট কমিশন!"></textarea>
+          </div>
+          <button type="button" id="btnSaveReferralNote" class="btn-gold">রেফার নোট সেভ করুন</button>
+        </div>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+        যেকোনো ইউজারের <strong>নামে ক্লিক</strong> করলে কমিশন দেওয়ার প্যানেল খুলবে; পাশাপাশি প্রতিটি ইউজার কতজনকে রেফার করেছে তা পাশে দেখা যাবে।
+      </p>
+
+      <div id="commissionBox" class="item-row" style="display: none; border-color: var(--gold-primary);">
+        <div style="width: 100%;">
+          <div style="font-weight: 800; color: var(--gold-light); margin-bottom: 8px;">
+            কমিশন দিন — <span id="commTargetName"></span> (<span id="commTargetPhone"></span>)
+          </div>
+          <div id="commAlert" class="alert"></div>
+          <div class="form-grid" style="margin-bottom: 8px;">
+            <input type="number" id="commAmountInput" class="f-input" placeholder="কমিশনের পরিমাণ (৳)" />
+            <input type="text" id="commNoteInput" class="f-input" placeholder="নোট (যেমন: Referral 8% Bonus)" />
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btnGiveCommission" class="btn-green">কমিশন যুক্ত করুন</button>
+            <button type="button" id="btnCloseCommBox" class="btn-outline">বাতিল</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="usersListContainer"></div>
+    </section>
+
+    <!-- TAB 4: USER ACCOUNTS / 285 ACTIVE AGENTS DIRECTORY -->
+    <section id="tabAgents" class="section-panel">
+      <div class="panel-title">
+        <span>ইউজার অ্যাকাউন্ট — বর্তমানে কর্মরত মোট ২৮৫ জন এজেন্ট</span>
+        <span class="tag t-approved" style="font-size: 12px; padding: 4px 10px;">
+          <span class="live-dot" style="margin-right: 4px;"></span> 285 Agents Active Now
+        </span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        বর্তমানে আমাদের এই সাইটে মোট <strong>২৮৫ জন এজেন্ট</strong> নিয়মিত কাজ করছেন। নিচে কর্মরত এজেন্টদের তালিকা ও স্ট্যাটাস দেওয়া হলো:
+      </p>
+
+      <div class="f-group">
+        <input type="text" id="agentSearchInput" class="f-input" placeholder="এজেন্টের নাম বা আইডি দিয়ে খুঁজুন (যেমন: Agent #105 বা Rahim)..." />
+      </div>
+
+      <div id="agentsListContainer" class="agent-grid"></div>
+    </section>
+
+    <!-- TAB 5: DEPOSIT NUMBER ADD/DELETE, METHOD TYPE & MIN-MAX LIMITS -->
+    <section id="tabPaymentConfig" class="section-panel">
+      <div class="panel-title">
+        <span>ডিপোজিট নাম্বার, মেথড টাইপ ও Min-Max লিমিট</span>
+      </div>
+      <div id="payCfgAlert" class="alert"></div>
+
+      <div class="form-grid">
+        <div class="f-group">
+          <label class="f-label">মেথড সিলেক্ট করুন</label>
+          <select id="cfgMethodSelect" class="f-select">
+            <option value="Bkash">Bkash</option>
+            <option value="NAGAD">NAGAD</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+        </div>
+
+        <div class="f-group">
+          <label class="f-label">পেমেন্ট ধরন (Send Money / Cash Out)</label>
+          <select id="cfgMethodType" class="f-select">
+            <option value="Send Money">Send Money</option>
+            <option value="Cash Out">Cash Out</option>
+          </select>
+        </div>
+
+        <div class="f-group">
+          <label class="f-label">নতুন ডিপোজিট নাম্বার</label>
+          <input type="text" id="cfgMethodNumber" class="f-input" placeholder="01XXXXXXXXX" />
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+        <button type="button" id="btnSaveMethodNumber" class="btn-gold">নতুন নাম্বার ও টাইপ সেভ করুন</button>
+        <button type="button" id="btnDeleteMethodNumber" class="btn-red">বর্তমান নাম্বার পার্মানেন্ট ডিলিট করুন</button>
+      </div>
+
+      <div class="item-row" style="margin-bottom: 18px;">
+        <div style="width: 100%;">
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--gold-light);">
+            বর্তমান ডিপোজিট নাম্বার ও মেথড টাইপ (Live)
+          </div>
+          <div id="activeNumbersPreview" style="font-size: 13px; line-height: 1.75;"></div>
+        </div>
+      </div>
+
+      <div class="panel-title" style="font-size: 15px;">
+        সর্বনিম্ন ও সর্বোচ্চ ডিপোজিট এবং উইথড্র লিমিট
+      </div>
+      <div class="form-grid">
+        <div class="f-group">
+          <label class="f-label">সর্বনিম্ন ডিপোজিট (Min Deposit ৳)</label>
+          <input type="number" id="cfgMinDeposit" class="f-input" value="1000" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">সর্বোচ্চ ডিপোজিট (Max Deposit ৳)</label>
+          <input type="number" id="cfgMaxDeposit" class="f-input" value="25000" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">সর্বনিম্ন উইথড্র (Min Withdraw ৳)</label>
+          <input type="number" id="cfgMinWithdraw" class="f-input" value="5000" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">সর্বোচ্চ উইথড্র (Max Withdraw ৳)</label>
+          <input type="number" id="cfgMaxWithdraw" class="f-input" value="100000" />
+        </div>
+      </div>
+      <button type="button" id="btnSaveLimits" class="btn-gold">লিমিট সেভ করুন</button>
+    </section>
+
+    <!-- TAB 6: CHANGE ADMIN GMAIL & PASSWORD -->
+    <section id="tabAuthConfig" class="section-panel">
+      <div class="panel-title">
+        <span>অ্যাডমিন জিমেইল ও পাসওয়ার্ড পরিবর্তন</span>
+      </div>
+      <div id="authCfgAlert" class="alert"></div>
+
+      <div class="form-grid">
+        <div class="f-group">
+          <label class="f-label">নতুন অ্যাডমিন জিমেইল</label>
+          <input type="email" id="newAdmEmail" class="f-input" placeholder="Adminwallet@gmail.com" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">নতুন অ্যাডমিন পাসওয়ার্ড</label>
+          <input type="text" id="newAdmPass" class="f-input" placeholder="নতুন পাসওয়ার্ড লিখুন" />
+        </div>
+      </div>
+      <button type="button" id="btnUpdateAdmCreds" class="btn-gold">Update Admin Login</button>
+    </section>
+  </div>
+
+  <!-- Firebase Realtime Database SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      push,
+      update,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXbPPfDtD0KZm91yd9x9Ux10Tf8IxYzD4",
+      authDomain: "e-wallet-a522d.firebaseapp.com",
+      databaseURL: "https://e-wallet-a522d-default-rtdb.firebaseio.com",
+      projectId: "e-wallet-a522d",
+      storageBucket: "e-wallet-a522d.firebasestorage.app",
+      messagingSenderId: "739517925550",
+      appId: "1:739517925550:web:1ae3c8ed47381fe351c53f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const DEFAULT_ADMIN = {
+      email: "Adminwallet@gmail.com",
+      password: "admin123"
+    };
+
+    const DEFAULT_REFERRAL_NOTE =
+      "আপনার রেফার লিংক শেয়ার করে বন্ধুদের জয়েন করালে প্রতিটি সফল ডিপোজিটে আপনি পাবেন ৮% কমিশন! রেফারকৃত ইউজার ডিপোজিট অ্যাপ্রুভ হওয়ার সাথে সাথেই কমিশন আপনার ব্যালেন্সে যুক্ত হবে।";
+
+    let adminAuth = { ...DEFAULT_ADMIN };
+    let usersMap = {};
+    let depositsMap = {};
+    let withdrawsMap = {};
+    let paymentNumbersCfg = {
+      Bkash: { number: "01700000000", type: "Send Money" },
+      NAGAD: { number: "01800000000", type: "Send Money" },
+      Rocket: { number: "01900000000", type: "Send Money" }
+    };
+    let selectedUserForComm = null;
+
+    // Generate 285 Active Agents List
+    const FIRST_NAMES = [
+      "Tanvir", "Ariful", "Mehedi", "Sabbir", "Rakibul", "Nayeem", "Shakil", "Tariqul",
+      "Rashed", "Mahmud", "Jahidul", "Faisal", "Sohel", "Imran", "Kamrul", "Rubel",
+      "Nasir", "Ashraful", "Mizanur", "Habib", "Saiful", "Shafiq", "Monirul", "Farhan",
+      "Nusrat", "Sadia", "Mim", "Jannat", "Sumaiya", "Farhana", "Tania", "Rima"
+    ];
+    const LAST_NAMES = [
+      "Ahmed", "Hasan", "Islam", "Hossain", "Rahman", "Khan", "Chowdhury", "Sheikh",
+      "Bhuiyan", "Sarkar", "Uddin", "Talukder", "Siddiqui", "Alam", "Karim", "Akter"
+    ];
+    const DISTRICTS = [
+      "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Cumilla", "Bogura", "Gazipur"
+    ];
+
+    const ACTIVE_AGENTS_285 = Array.from({ length: 285 }, (_, idx) => {
+      const num = idx + 1;
+      const fn = FIRST_NAMES[idx % FIRST_NAMES.length];
+      const ln = LAST_NAMES[(idx * 3) % LAST_NAMES.length];
+      const dist = DISTRICTS[(idx * 5) % DISTRICTS.length];
+      const code = `AGT-${String(1000 + num)}`;
+      const phoneMask = `01${(idx % 7) + 3}****${String(1000 + ((idx * 37) % 8999))}`;
+      return {
+        serial: num,
+        id: code,
+        name: `${fn} ${ln}`,
+        district: dist,
+        phone: phoneMask
+      };
+    });
+
+    function showAlert(id, msg, type = "err") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `alert ${type}`;
+      el.textContent = msg;
+    }
+
+    // Observe Admin Credentials from Firebase Realtime Database
+    onValue(ref(db, "settings/admin_auth"), (snap) => {
+      if (snap.exists()) {
+        const v = snap.val();
+        adminAuth = {
+          email: v.email || DEFAULT_ADMIN.email,
+          password: v.password || DEFAULT_ADMIN.password
+        };
+      }
+      document.getElementById("newAdmEmail").value = adminAuth.email;
+      document.getElementById("newAdmPass").value = adminAuth.password;
+      document.getElementById("admActiveEmailText").innerHTML =
+        `<span class="live-dot"></span> Logged in: ${adminAuth.email} • Realtime Database Connected`;
+    });
+
+    // Admin Login Handler
+    document.getElementById("btnAdmLogin").addEventListener("click", async () => {
+      try {
+        const email = document.getElementById("admLoginEmail").value.trim();
+        const pass = document.getElementById("admLoginPass").value;
+
+        const snap = await get(ref(db, "settings/admin_auth"));
+        const expected = snap.exists() ? snap.val() : DEFAULT_ADMIN;
+
+        if (
+          email.toLowerCase() === (expected.email || DEFAULT_ADMIN.email).toLowerCase() &&
+          pass === (expected.password || DEFAULT_ADMIN.password)
+        ) {
+          if (!snap.exists()) {
+            await set(ref(db, "settings/admin_auth"), DEFAULT_ADMIN);
+          }
+          document.getElementById("adminLoginScreen").style.display = "none";
+          document.getElementById("adminDashboard").classList.add("active");
+          renderAgentsList("");
+          initRealtimeStreams();
+        } else {
+          showAlert("admLoginAlert", "অ্যাডমিন জিমেইল বা পাসওয়ার্ড সঠিক নয়।");
+        }
+      } catch (err) {
+        showAlert("admLoginAlert", "লগইন এরর: " + (err.message || "Database error"));
+      }
+    });
+
+    document.getElementById("btnAdmLogout").addEventListener("click", () => {
+      document.getElementById("adminDashboard").classList.remove("active");
+      document.getElementById("adminLoginScreen").style.display = "flex";
+      document.getElementById("admLoginPass").value = "";
+    });
+
+    // Section Tab Navigation
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tabId = btn.getAttribute("data-tab");
+        document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+      });
+    });
+
+    // Realtime Database Listeners
+    function initRealtimeStreams() {
+      onValue(ref(db, "users"), (snap) => {
+        usersMap = snap.exists() ? snap.val() : {};
+        renderUsers();
+        updateKPIs();
+      });
+
+      onValue(ref(db, "deposit_requests"), (snap) => {
+        depositsMap = snap.exists() ? snap.val() : {};
+        renderDeposits();
+        updateKPIs();
+      });
+
+      onValue(ref(db, "withdraw_requests"), (snap) => {
+        withdrawsMap = snap.exists() ? snap.val() : {};
+        renderWithdraws();
+        updateKPIs();
+      });
+
+      onValue(ref(db, "settings/referral_note"), (snap) => {
+        const noteText = snap.exists() ? snap.val() : DEFAULT_REFERRAL_NOTE;
+        document.getElementById("cfgReferralNote").value = noteText;
+      });
+
+      onValue(ref(db, "settings/payment_numbers"), (snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          ["Bkash", "NAGAD", "Rocket"].forEach((m) => {
+            if (typeof val[m] === "string") {
+              paymentNumbersCfg[m] = { number: val[m], type: "Send Money" };
+            } else if (val[m] && typeof val[m] === "object") {
+              paymentNumbersCfg[m] = {
+                number: val[m].number || "",
+                type: val[m].type || "Send Money"
+              };
+            }
+          });
+        }
+        renderPaymentNumbersPreview();
+      });
+
+      onValue(ref(db, "settings/limits"), (snap) => {
+        if (snap.exists()) {
+          const l = snap.val();
+          if (l.minDeposit !== undefined) document.getElementById("cfgMinDeposit").value = l.minDeposit;
+          if (l.maxDeposit !== undefined) document.getElementById("cfgMaxDeposit").value = l.maxDeposit;
+          if (l.minWithdraw !== undefined) document.getElementById("cfgMinWithdraw").value = l.minWithdraw;
+          if (l.maxWithdraw !== undefined) document.getElementById("cfgMaxWithdraw").value = l.maxWithdraw;
+        }
+      });
+    }
+
+    function updateKPIs() {
+      const userCount = Object.keys(usersMap).length;
+      const pendDep = Object.values(depositsMap).filter((x) => (x.status || "pending") === "pending").length;
+      const pendWd = Object.values(withdrawsMap).filter((x) => (x.status || "pending") === "pending").length;
+
+      document.getElementById("kpiTotalUsers").textContent = userCount;
+      document.getElementById("usersCountInline").textContent = userCount;
+      document.getElementById("kpiPendingDep").textContent = pendDep;
+      document.getElementById("kpiPendingWd").textContent = pendWd;
+      document.getElementById("kpiActiveAgents").textContent = "285";
+    }
+
+    // Deposit Requests Rendering & Approval/Rejection
+    function renderDeposits() {
+      const entries = Object.entries(depositsMap).sort(
+        (a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)
+      );
+      const box = document.getElementById("depRequestsList");
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty">কোনো ডিপোজিট রিকোয়েস্ট নেই</div>`;
+        return;
+      }
+
+      box.innerHTML = entries
+        .map(([id, d]) => {
+          const st = (d.status || "pending").toLowerCase();
+          const badge = st === "approved" ? "t-approved" : st === "rejected" ? "t-rejected" : "t-pending";
+          return `
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 800;">
+                  ${d.userName || d.phone} (${d.phone}) <span class="tag ${badge}">${st}</span>
+                </div>
+                <div style="font-size: 13px; color: var(--gold-light); margin-top: 3px;">
+                  মেথড: <strong>${d.method}</strong> (${d.paymentType || "Send Money"}) • পরিমাণ: <strong>৳ ${Number(d.amount || 0).toFixed(2)}</strong>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted);">
+                  Sender: ${d.sender || "-"} • TrxID: ${d.trxId || "-"}
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-green" onclick="window.handleDepositAction('${id}', 'approved')">Approve</button>
+                <button type="button" class="btn-red" onclick="window.handleDepositAction('${id}', 'rejected')">Reject</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.handleDepositAction = async (id, action) => {
+      try {
+        const reqItem = depositsMap[id];
+        if (!reqItem) return;
+        const prevStatus = (reqItem.status || "pending").toLowerCase();
+
+        await update(ref(db, `deposit_requests/${id}`), {
+          status: action,
+          processedAt: Date.now()
+        });
+
+        if (action === "approved" && prevStatus !== "approved") {
+          const u = usersMap[reqItem.phone];
+          if (u) {
+            const amt = Number(reqItem.amount || 0);
+            await update(ref(db, `users/${reqItem.phone}`), {
+              balance: Number(u.balance || 0) + amt,
+              totalDeposit: Number(u.totalDeposit || 0) + amt
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Deposit action failed:", err);
+      }
+    };
+
+    // Withdraw Requests Rendering & Approval/Rejection
+    function renderWithdraws() {
+      const entries = Object.entries(withdrawsMap).sort(
+        (a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)
+      );
+      const box = document.getElementById("wdRequestsList");
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty">কোনো উইথড্র রিকোয়েস্ট নেই</div>`;
+        return;
+      }
+
+      box.innerHTML = entries
+        .map(([id, w]) => {
+          const st = (w.status || "pending").toLowerCase();
+          const badge = st === "approved" ? "t-approved" : st === "rejected" ? "t-rejected" : "t-pending";
+          return `
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 800;">
+                  ${w.userName || w.phone} (${w.phone}) <span class="tag ${badge}">${st}</span>
+                </div>
+                <div style="font-size: 13px; color: var(--gold-light); margin-top: 3px;">
+                  মেথড: <strong>${w.method}</strong> • পরিমাণ: <strong>৳ ${Number(w.amount || 0).toFixed(2)}</strong>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted);">
+                  Account / Pay ID: ${w.account || "-"}
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-green" onclick="window.handleWithdrawAction('${id}', 'approved')">Approve</button>
+                <button type="button" class="btn-red" onclick="window.handleWithdrawAction('${id}', 'rejected')">Reject</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.handleWithdrawAction = async (id, action) => {
+      try {
+        const reqItem = withdrawsMap[id];
+        if (!reqItem) return;
+        const prevStatus = (reqItem.status || "pending").toLowerCase();
+
+        await update(ref(db, `withdraw_requests/${id}`), {
+          status: action,
+          processedAt: Date.now()
+        });
+
+        if (action === "approved" && prevStatus !== "approved") {
+          const u = usersMap[reqItem.phone];
+          if (u) {
+            const amt = Number(reqItem.amount || 0);
+            const nextBal = Math.max(0, Number(u.balance || 0) - amt);
+            await update(ref(db, `users/${reqItem.phone}`), {
+              balance: nextBal,
+              totalWithdraw: Number(u.totalWithdraw || 0) + amt
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Withdraw action failed:", err);
+      }
+    };
+
+    // Save Editable Referral Note to Firebase
+    document.getElementById("btnSaveReferralNote").addEventListener("click", async () => {
+      try {
+        const noteText = document.getElementById("cfgReferralNote").value.trim();
+        if (!noteText) {
+          return showAlert("refNoteAlert", "রেফার কমিশন নোট খালি রাখা যাবে না।");
+        }
+        await set(ref(db, "settings/referral_note"), noteText);
+        showAlert("refNoteAlert", "রেফারেল কমিশন নোট সফলভাবে সেভ হয়েছে!", "ok");
+      } catch (err) {
+        showAlert("refNoteAlert", "সেভ এরর: " + (err.message || "Error"));
+      }
+    });
+
+    // Helper: Count how many users joined via a user's referral code/phone
+    function getReferralCountForUser(u, allUsers) {
+      if (typeof u.referralCount === "number") return u.referralCount;
+      const myCode = (u.referralCode || u.phone || "").toLowerCase();
+      if (!myCode) return 0;
+      return allUsers.filter(
+        (other) =>
+          other.phone !== u.phone &&
+          (other.referredBy || "").toLowerCase() === myCode
+      ).length;
+    }
+
+    // Users List + Referral Count + Click User Name to Give Commission
+    function renderUsers() {
+      const list = Object.values(usersMap);
+      const box = document.getElementById("usersListContainer");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">এখনো কোনো ইউজার রেজিস্টার করেনি</div>`;
+        return;
+      }
+
+      box.innerHTML = list
+        .map((u) => {
+          const safeName = (u.name || u.phone).replace(/'/g, "\\'");
+          const refCount = getReferralCountForUser(u, list);
+          return `
+            <div class="item-row">
+              <div>
+                <span class="user-click-name" onclick="window.openCommissionFor('${u.phone}', '${safeName}')">
+                  ${u.name || "User"}
+                </span>
+                <span class="tag t-refer">মোট রেফার: ${refCount} জন</span>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                  Phone: ${u.phone} • Email: ${u.email || "-"} • Ref Code: ${u.referralCode || u.phone}
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-weight: 800; color: var(--gold-light);">
+                  Balance: ৳ ${Number(u.balance || 0).toFixed(2)}
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted);">
+                  Commission: ৳ ${Number(u.totalCommission || 0).toFixed(2)}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.openCommissionFor = (phone, name) => {
+      selectedUserForComm = phone;
+      document.getElementById("commTargetName").textContent = name;
+      document.getElementById("commTargetPhone").textContent = phone;
+      document.getElementById("commAmountInput").value = "";
+      document.getElementById("commNoteInput").value = "";
+      const alertBox = document.getElementById("commAlert");
+      alertBox.className = "alert";
+      alertBox.textContent = "";
+      document.getElementById("commissionBox").style.display = "flex";
+    };
+
+    document.getElementById("btnCloseCommBox").addEventListener("click", () => {
+      document.getElementById("commissionBox").style.display = "none";
+      selectedUserForComm = null;
+    });
+
+    document.getElementById("btnGiveCommission").addEventListener("click", async () => {
+      try {
+        if (!selectedUserForComm) return;
+        const amt = Number(document.getElementById("commAmountInput").value);
+        const note = document.getElementById("commNoteInput").value.trim() || "Admin Commission";
+        if (!amt || amt <= 0) {
+          return showAlert("commAlert", "সঠিক কমিশনের পরিমাণ দিন।");
+        }
+
+        const u = usersMap[selectedUserForComm];
+        if (!u) return showAlert("commAlert", "ইউজার পাওয়া যায়নি।");
+
+        await update(ref(db, `users/${selectedUserForComm}`), {
+          balance: Number(u.balance || 0) + amt,
+          todayCommission: Number(u.todayCommission || 0) + amt,
+          totalCommission: Number(u.totalCommission || 0) + amt
+        });
+
+        await push(ref(db, "commission_logs"), {
+          phone: selectedUserForComm,
+          userName: u.name || selectedUserForComm,
+          amount: amt,
+          note,
+          createdAt: Date.now()
+        });
+
+        showAlert("commAlert", `৳${amt} কমিশন সফলভাবে ব্যালেন্সে যুক্ত হয়েছে!`, "ok");
+        document.getElementById("commAmountInput").value = "";
+      } catch (err) {
+        showAlert("commAlert", "কমিশন এরর: " + (err.message || "Error"));
+      }
+    });
+
+    // Render 285 Active Agents List
+    function renderAgentsList(query = "") {
+      const q = query.trim().toLowerCase();
+      const filtered = q
+        ? ACTIVE_AGENTS_285.filter(
+            (a) =>
+              a.name.toLowerCase().includes(q) ||
+              a.id.toLowerCase().includes(q) ||
+              a.district.toLowerCase().includes(q) ||
+              String(a.serial) === q
+          )
+        : ACTIVE_AGENTS_285;
+
+      const box = document.getElementById("agentsListContainer");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">কোনো এজেন্ট পাওয়া যায়নি</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered
+        .map(
+          (ag) => `
+          <div class="agent-card">
+            <div>
+              <div style="font-weight: 800; font-size: 14px; color: #f8fafc;">
+                #${ag.serial} • ${ag.name}
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                ID: ${ag.id} • ${ag.district} (${ag.phone})
+              </div>
+            </div>
+            <span class="tag t-approved" style="margin-left: 0; white-space: nowrap;">
+              ● Working
+            </span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("agentSearchInput").addEventListener("input", (e) => {
+      renderAgentsList(e.target.value);
+    });
+
+    // Payment Numbers Delete / Add + Method Type + Min-Max Limits
+    function renderPaymentNumbersPreview() {
+      const lines = ["Bkash", "NAGAD", "Rocket"].map((m) => {
+        const item = paymentNumbersCfg[m] || { number: "", type: "Send Money" };
+        return `• <strong>${m}</strong> [${item.type}]: <span style="color: var(--gold-light);">${item.number || "Deleted / Empty"}</span>`;
+      });
+      document.getElementById("activeNumbersPreview").innerHTML = lines.join("<br/>");
+    }
+
+    document.getElementById("btnSaveMethodNumber").addEventListener("click", async () => {
+      try {
+        const method = document.getElementById("cfgMethodSelect").value;
+        const type = document.getElementById("cfgMethodType").value;
+        const number = document.getElementById("cfgMethodNumber").value.trim();
+        if (!number) {
+          return showAlert("payCfgAlert", "নতুন ডিপোজিট নাম্বার লিখুন।");
+        }
+        paymentNumbersCfg[method] = { number, type };
+        await set(ref(db, `settings/payment_numbers/${method}`), { number, type });
+        showAlert("payCfgAlert", `${method} (${type}) নাম্বার আপডেট হয়েছে!`, "ok");
+      } catch (err) {
+        showAlert("payCfgAlert", err.message || "Error");
+      }
+    });
+
+    document.getElementById("btnDeleteMethodNumber").addEventListener("click", async () => {
+      try {
+        const method = document.getElementById("cfgMethodSelect").value;
+        const type = document.getElementById("cfgMethodType").value;
+        paymentNumbersCfg[method] = { number: "", type };
+        await set(ref(db, `settings/payment_numbers/${method}`), { number: "", type });
+        document.getElementById("cfgMethodNumber").value = "";
+        showAlert("payCfgAlert", `${method}-এর বর্তমান নাম্বার পার্মানেন্টলি ডিলিট করা হয়েছে!`, "ok");
+      } catch (err) {
+        showAlert("payCfgAlert", err.message || "Error");
+      }
+    });
+
+    document.getElementById("btnSaveLimits").addEventListener("click", async () => {
+      try {
+        const minDeposit = Number(document.getElementById("cfgMinDeposit").value) || 0;
+        const maxDeposit = Number(document.getElementById("cfgMaxDeposit").value) || 0;
+        const minWithdraw = Number(document.getElementById("cfgMinWithdraw").value) || 0;
+        const maxWithdraw = Number(document.getElementById("cfgMaxWithdraw").value) || 0;
+
+        await set(ref(db, "settings/limits"), {
+          minDeposit,
+          maxDeposit,
+          minWithdraw,
+          maxWithdraw
+        });
+        showAlert("payCfgAlert", "ডিপোজিট ও উইথড্র Min-Max লিমিট সেভ হয়েছে!", "ok");
+      } catch (err) {
+        showAlert("payCfgAlert", err.message || "Error");
+      }
+    });
+
+    // Update Admin Gmail & Password
+    document.getElementById("btnUpdateAdmCreds").addEventListener("click", async () => {
+      try {
+        const email = document.getElementById("newAdmEmail").value.trim();
+        const password = document.getElementById("newAdmPass").value;
+        if (!email || !password || password.length < 4) {
+          return showAlert("authCfgAlert", "সঠিক জিমেইল এবং কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
+        }
+        await set(ref(db, "settings/admin_auth"), { email, password });
+        showAlert("authCfgAlert", "অ্যাডমিন জিমেইল ও পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!", "ok");
+      } catch (err) {
+        showAlert("authCfgAlert", err.message || "Error");
+      }
+    });
+  </script>
+</body>
+</html>
