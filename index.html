@@ -252,7 +252,7 @@
     }
 
     .f-textarea {
-      min-height: 85px;
+      min-height: 90px;
       resize: vertical;
       line-height: 1.5;
     }
@@ -273,6 +273,11 @@
       font-size: 14px;
       cursor: pointer;
       font-family: inherit;
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-green {
@@ -346,28 +351,6 @@
     .t-pending { background: rgba(245, 158, 11, 0.2); color: var(--gold-light); }
     .t-approved { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .t-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .t-refer { background: rgba(34, 211, 238, 0.16); color: var(--cyan-accent); }
-
-    /* Agents Grid */
-    .agent-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px;
-      max-height: 540px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .agent-card {
-      background: #0c1222;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
 
     .alert {
       padding: 10px 13px;
@@ -400,6 +383,17 @@
       background: #0c1222;
       border-radius: 14px;
       border: 1px dashed var(--border-subtle);
+    }
+
+    .info-box {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #e0f2fe;
+      margin-bottom: 14px;
+      line-height: 1.55;
     }
   </style>
 </head>
@@ -439,7 +433,7 @@
     <!-- Live KPI Summary Cards -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <small>মোট ইউজার (Registered Users)</small>
+        <small>মোট ইউজার (Total Users)</small>
         <strong id="kpiTotalUsers">0</strong>
       </div>
       <div class="kpi-card">
@@ -451,8 +445,8 @@
         <strong id="kpiPendingWd">0</strong>
       </div>
       <div class="kpi-card">
-        <small>অ্যাক্টিভ এজেন্ট (Active Agents)</small>
-        <strong id="kpiActiveAgents">285</strong>
+        <small>পেন্ডিং কাজ (Pending Work)</small>
+        <strong id="kpiPendingTasks">0</strong>
       </div>
     </div>
 
@@ -461,7 +455,8 @@
       <button type="button" class="pill-btn active" data-tab="tabDeposits">ডিপোজিট রিকোয়েস্ট</button>
       <button type="button" class="pill-btn" data-tab="tabWithdraws">উইথড্র রিকোয়েস্ট</button>
       <button type="button" class="pill-btn" data-tab="tabUsers">ইউজার ও কমিশন</button>
-      <button type="button" class="pill-btn" data-tab="tabAgents">ইউজার অ্যাকাউন্ট (Agents)</button>
+      <button type="button" class="pill-btn" data-tab="tabTasks">কাজ (Work) চেক</button>
+      <button type="button" class="pill-btn" data-tab="tabPlayerReq">প্লেয়ার রিকোয়েস্ট ও সীমা</button>
       <button type="button" class="pill-btn" data-tab="tabPaymentConfig">ডিপোজিট নাম্বার ও লিমিট</button>
       <button type="button" class="pill-btn" data-tab="tabAuthConfig">অ্যাডমিন জিমেইল/পাসওয়ার্ড</button>
     </div>
@@ -482,32 +477,14 @@
       <div id="wdRequestsList"></div>
     </section>
 
-    <!-- TAB 3: USERS LIST + REFERRAL COUNT + REFERRAL NOTE EDITOR -->
+    <!-- TAB 3: USERS LIST + CLICK NAME TO CREDIT COMMISSION -->
     <section id="tabUsers" class="section-panel">
       <div class="panel-title">
-        <span>সব ইউজার, রেফার তথ্য ও কমিশন (মোট ইউজার: <span id="usersCountInline">0</span>)</span>
+        <span>সব ইউজার তালিকা (মোট ইউজার: <span id="usersCountInline">0</span>)</span>
       </div>
-
-      <!-- Referral Note Editor for User App -->
-      <div class="item-row" style="margin-bottom: 16px; border-color: var(--border-gold);">
-        <div style="width: 100%;">
-          <div style="font-weight: 800; color: var(--gold-light); margin-bottom: 6px;">
-            রেফারেল কমিশন নোট পরিবর্তন (ইউজার অ্যাপের রেফার পেজে দেখাবে)
-          </div>
-          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-            ইউজাররা রেফার করলে কত পার্সেন্ট (যেমন: ৮% কমিশন) এবং কীভাবে পাবে তা এখানে লিখে সেভ করুন।
-          </p>
-          <div id="refNoteAlert" class="alert"></div>
-          <div class="f-group" style="margin-bottom: 8px;">
-            <textarea id="cfgReferralNote" class="f-textarea" placeholder="যেমন: আপনার রেফার লিংক শেয়ার করে বন্ধুদের জয়েন করালে প্রতিটি সফল ডিপোজিটে আপনি পাবেন ৮% ইনস্ট্যান্ট কমিশন!"></textarea>
-          </div>
-          <button type="button" id="btnSaveReferralNote" class="btn-gold">রেফার নোট সেভ করুন</button>
-        </div>
+      <div class="info-box">
+        বর্তমানে আমাদের এই সাইটে মোট <strong>২৮৫ জন এজেন্ট</strong> কাজ করতেছে এবং সিস্টেমে মোট <strong id="usersCountInfoInline">0</strong> জন ইউজার রয়েছে। যেকোনো ইউজারের <strong>নামে ক্লিক</strong> করলে কমিশন দেওয়ার প্যানেল খুলবে।
       </div>
-
-      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-        যেকোনো ইউজারের <strong>নামে ক্লিক</strong> করলে কমিশন দেওয়ার প্যানেল খুলবে; পাশাপাশি প্রতিটি ইউজার কতজনকে রেফার করেছে তা পাশে দেখা যাবে।
-      </p>
 
       <div id="commissionBox" class="item-row" style="display: none; border-color: var(--gold-primary);">
         <div style="width: 100%;">
@@ -517,7 +494,7 @@
           <div id="commAlert" class="alert"></div>
           <div class="form-grid" style="margin-bottom: 8px;">
             <input type="number" id="commAmountInput" class="f-input" placeholder="কমিশনের পরিমাণ (৳)" />
-            <input type="text" id="commNoteInput" class="f-input" placeholder="নোট (যেমন: Referral 8% Bonus)" />
+            <input type="text" id="commNoteInput" class="f-input" placeholder="নোট (যেমন: Work / Referral Bonus)" />
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" id="btnGiveCommission" class="btn-green">কমিশন যুক্ত করুন</button>
@@ -529,26 +506,79 @@
       <div id="usersListContainer"></div>
     </section>
 
-    <!-- TAB 4: USER ACCOUNTS / 285 ACTIVE AGENTS DIRECTORY -->
-    <section id="tabAgents" class="section-panel">
+    <!-- TAB 4: WORK / TASK VERIFICATION -->
+    <section id="tabTasks" class="section-panel">
       <div class="panel-title">
-        <span>ইউজার অ্যাকাউন্ট — বর্তমানে কর্মরত মোট ২৮৫ জন এজেন্ট</span>
-        <span class="tag t-approved" style="font-size: 12px; padding: 4px 10px;">
-          <span class="live-dot" style="margin-right: 4px;"></span> 285 Agents Active Now
-        </span>
+        <span>প্লেয়ার কাজের সাবমিশন চেক ও অ্যাপ্রুভাল</span>
       </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-        বর্তমানে আমাদের এই সাইটে মোট <strong>২৮৫ জন এজেন্ট</strong> নিয়মিত কাজ করছেন। নিচে কর্মরত এজেন্টদের তালিকা ও স্ট্যাটাস দেওয়া হলো:
-      </p>
+      <div id="taskAlert" class="alert"></div>
 
-      <div class="f-group">
-        <input type="text" id="agentSearchInput" class="f-input" placeholder="এজেন্টের নাম বা আইডি দিয়ে খুঁজুন (যেমন: Agent #105 বা Rahim)..." />
+      <div class="item-row" style="margin-bottom: 14px;">
+        <div style="width: 100%;">
+          <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">
+            কাজের সাবমিশন যুক্ত / টেস্ট করুন
+          </div>
+          <div class="form-grid" style="margin-bottom: 8px;">
+            <input type="text" id="manualTaskPhone" class="f-input" placeholder="ইউজার ফোন নাম্বার (01XXXXXXXXX)" />
+            <input type="text" id="manualTaskTitle" class="f-input" placeholder="কাজের বিবরণ / প্রুফ" />
+            <input type="number" id="manualTaskReward" class="f-input" placeholder="কাজের রিওয়ার্ড টাকা (৳)" />
+          </div>
+          <button type="button" id="btnAddManualTask" class="btn-gold">কাজ সাবমিশন যোগ করুন</button>
+        </div>
       </div>
 
-      <div id="agentsListContainer" class="agent-grid"></div>
+      <div id="tasksListContainer"></div>
     </section>
 
-    <!-- TAB 5: DEPOSIT NUMBER ADD/DELETE, METHOD TYPE & MIN-MAX LIMITS -->
+    <!-- TAB 5: PLAYER REQUEST MESSAGE & MINIMUM BALANCE THRESHOLD -->
+    <section id="tabPlayerReq" class="section-panel">
+      <div class="panel-title">
+        <span>প্লেয়ার অ্যাকাউন্টের রিকোয়েস্ট মেসেজ ও টাকার সীমা</span>
+      </div>
+      <div id="playerReqAlert" class="alert"></div>
+
+      <div class="form-grid">
+        <div class="f-group">
+          <label class="f-label">রিকোয়েস্ট / মেসেজের নাম (Name)</label>
+          <input type="text" id="admReqNameInput" class="f-input" placeholder="যেমন: ডিপোজিট / উত্তোলন রিকোয়েস্ট" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">অ্যামাউন্ট (৳)</label>
+          <input type="number" id="admReqAmountInput" class="f-input" placeholder="পরিমাণ লিখুন (৳)" min="0" />
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label class="f-label">কাস্টম / রেন্ডম মেসেজ (Message)</label>
+        <textarea id="admReqMsgInput" class="f-textarea" placeholder="প্লেয়ারদের Your Request বাটনে যে মেসেজ যাবে তা লিখুন..."></textarea>
+      </div>
+
+      <button type="button" id="btnPublishPlayerRequest" class="btn-gold" style="margin-bottom: 20px;">
+        পাবলিশ রিকোয়েস্ট
+      </button>
+
+      <hr style="border: none; border-top: 1px solid var(--border-subtle); margin-bottom: 18px;" />
+
+      <div class="f-group">
+        <label class="f-label">প্লেয়ার রিকোয়েস্টে কাস্টম / রেন্ডম মেসেজের সর্বনিম্ন অ্যামাউন্ট লিমিট (৳)</label>
+        <input type="number" id="admMinReqBalanceInput" class="f-input" placeholder="যেমন: 1000 দিলে 1000, 2000, 3000... এভাবে লিমিটের ওপরের অ্যামাউন্ট যাবে" min="0" />
+      </div>
+      <button type="button" id="btnSaveMinReqBalance" class="btn-gold">মেসেজ অ্যামাউন্ট লিমিট সেভ করুন</button>
+
+      <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 18px 0;" />
+
+      <div class="f-group">
+        <label class="f-label">র‍্যান্ডম অ্যামাউন্ট রিকোয়েস্ট মেসেজ পাঠান (লিমিট অনুযায়ী অটো অ্যামাউন্ট যেমন 1000, 2000, 3000...)</label>
+        <input type="text" id="admRandomReqTitleInput" class="f-input" placeholder="মেসেজের শিরোনাম (যেমন: র‍্যান্ডম ব্যালেন্স রিকোয়েস্ট)" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">র‍্যান্ডম মেসেজের বিবরণ</label>
+        <textarea id="admRandomReqMsgInput" class="f-textarea" placeholder="প্লেয়ারদের রিকোয়েস্ট বাটনে যে র‍্যান্ডম মেসেজ যাবে তা লিখুন..."></textarea>
+      </div>
+      <button type="button" id="btnPushRandomRequests" class="btn-gold">র‍্যান্ডম মেসেজ রিকোয়েস্ট পাঠান</button>
+    </section>
+
+    <!-- TAB 6: DEPOSIT NUMBER ADD/DELETE, METHOD TYPE & MIN-MAX LIMITS -->
     <section id="tabPaymentConfig" class="section-panel">
       <div class="panel-title">
         <span>ডিপোজিট নাম্বার, মেথড টাইপ ও Min-Max লিমিট</span>
@@ -617,7 +647,7 @@
       <button type="button" id="btnSaveLimits" class="btn-gold">লিমিট সেভ করুন</button>
     </section>
 
-    <!-- TAB 6: CHANGE ADMIN GMAIL & PASSWORD -->
+    <!-- TAB 7: CHANGE ADMIN GMAIL & PASSWORD -->
     <section id="tabAuthConfig" class="section-panel">
       <div class="panel-title">
         <span>অ্যাডমিন জিমেইল ও পাসওয়ার্ড পরিবর্তন</span>
@@ -668,57 +698,59 @@
       email: "Adminwallet@gmail.com",
       password: "admin123"
     };
-
-    const DEFAULT_REFERRAL_NOTE =
-      "আপনার রেফার লিংক শেয়ার করে বন্ধুদের জয়েন করালে প্রতিটি সফল ডিপোজিটে আপনি পাবেন ৮% কমিশন! রেফারকৃত ইউজার ডিপোজিট অ্যাপ্রুভ হওয়ার সাথে সাথেই কমিশন আপনার ব্যালেন্সে যুক্ত হবে।";
+    const SESSION_KEY = "ewallet_admin_logged_in_v1";
+    const TAB_KEY = "ewallet_admin_active_tab_v1";
 
     let adminAuth = { ...DEFAULT_ADMIN };
     let usersMap = {};
     let depositsMap = {};
     let withdrawsMap = {};
+    let tasksMap = {};
     let paymentNumbersCfg = {
       Bkash: { number: "01700000000", type: "Send Money" },
       NAGAD: { number: "01800000000", type: "Send Money" },
       Rocket: { number: "01900000000", type: "Send Money" }
     };
+    let minReqBalanceThreshold = 0;
     let selectedUserForComm = null;
+    let streamsInitialized = false;
 
-    // Generate 285 Active Agents List
-    const FIRST_NAMES = [
-      "Tanvir", "Ariful", "Mehedi", "Sabbir", "Rakibul", "Nayeem", "Shakil", "Tariqul",
-      "Rashed", "Mahmud", "Jahidul", "Faisal", "Sohel", "Imran", "Kamrul", "Rubel",
-      "Nasir", "Ashraful", "Mizanur", "Habib", "Saiful", "Shafiq", "Monirul", "Farhan",
-      "Nusrat", "Sadia", "Mim", "Jannat", "Sumaiya", "Farhana", "Tania", "Rima"
-    ];
-    const LAST_NAMES = [
-      "Ahmed", "Hasan", "Islam", "Hossain", "Rahman", "Khan", "Chowdhury", "Sheikh",
-      "Bhuiyan", "Sarkar", "Uddin", "Talukder", "Siddiqui", "Alam", "Karim", "Akter"
-    ];
-    const DISTRICTS = [
-      "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Cumilla", "Bogura", "Gazipur"
-    ];
-
-    const ACTIVE_AGENTS_285 = Array.from({ length: 285 }, (_, idx) => {
-      const num = idx + 1;
-      const fn = FIRST_NAMES[idx % FIRST_NAMES.length];
-      const ln = LAST_NAMES[(idx * 3) % LAST_NAMES.length];
-      const dist = DISTRICTS[(idx * 5) % DISTRICTS.length];
-      const code = `AGT-${String(1000 + num)}`;
-      const phoneMask = `01${(idx % 7) + 3}****${String(1000 + ((idx * 37) % 8999))}`;
-      return {
-        serial: num,
-        id: code,
-        name: `${fn} ${ln}`,
-        district: dist,
-        phone: phoneMask
-      };
-    });
+    const normPhone = (p) => (p || "").replace(/\s+/g, "").replace(/[^0-9+]/g, "");
 
     function showAlert(id, msg, type = "err") {
       const el = document.getElementById(id);
       if (!el) return;
       el.className = `alert ${type}`;
       el.textContent = msg;
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".section-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === tabId);
+      });
+      try {
+        localStorage.setItem(TAB_KEY, tabId);
+      } catch (e) {}
+    }
+
+    function enterDashboard(saveSession = true) {
+      if (saveSession) {
+        try {
+          localStorage.setItem(SESSION_KEY, "1");
+        } catch (e) {}
+      }
+      document.getElementById("adminLoginScreen").style.display = "none";
+      document.getElementById("adminDashboard").classList.add("active");
+      initRealtimeStreams();
+      try {
+        const savedTab = localStorage.getItem(TAB_KEY);
+        if (savedTab && document.getElementById(savedTab)) {
+          activateTab(savedTab);
+        }
+      } catch (e) {}
     }
 
     // Observe Admin Credentials from Firebase Realtime Database
@@ -752,10 +784,7 @@
           if (!snap.exists()) {
             await set(ref(db, "settings/admin_auth"), DEFAULT_ADMIN);
           }
-          document.getElementById("adminLoginScreen").style.display = "none";
-          document.getElementById("adminDashboard").classList.add("active");
-          renderAgentsList("");
-          initRealtimeStreams();
+          enterDashboard(true);
         } else {
           showAlert("admLoginAlert", "অ্যাডমিন জিমেইল বা পাসওয়ার্ড সঠিক নয়।");
         }
@@ -764,7 +793,11 @@
       }
     });
 
+    // Logout Handler (clears persisted session so refresh stays logged out only after logout)
     document.getElementById("btnAdmLogout").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
       document.getElementById("adminDashboard").classList.remove("active");
       document.getElementById("adminLoginScreen").style.display = "flex";
       document.getElementById("admLoginPass").value = "";
@@ -773,16 +806,15 @@
     // Section Tab Navigation
     document.querySelectorAll(".pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tabId = btn.getAttribute("data-tab");
-        document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
-        document.getElementById(tabId).classList.add("active");
+        activateTab(btn.getAttribute("data-tab"));
       });
     });
 
     // Realtime Database Listeners
     function initRealtimeStreams() {
+      if (streamsInitialized) return;
+      streamsInitialized = true;
+
       onValue(ref(db, "users"), (snap) => {
         usersMap = snap.exists() ? snap.val() : {};
         renderUsers();
@@ -801,9 +833,10 @@
         updateKPIs();
       });
 
-      onValue(ref(db, "settings/referral_note"), (snap) => {
-        const noteText = snap.exists() ? snap.val() : DEFAULT_REFERRAL_NOTE;
-        document.getElementById("cfgReferralNote").value = noteText;
+      onValue(ref(db, "task_submissions"), (snap) => {
+        tasksMap = snap.exists() ? snap.val() : {};
+        renderTasks();
+        updateKPIs();
       });
 
       onValue(ref(db, "settings/payment_numbers"), (snap) => {
@@ -830,6 +863,13 @@
           if (l.maxDeposit !== undefined) document.getElementById("cfgMaxDeposit").value = l.maxDeposit;
           if (l.minWithdraw !== undefined) document.getElementById("cfgMinWithdraw").value = l.minWithdraw;
           if (l.maxWithdraw !== undefined) document.getElementById("cfgMaxWithdraw").value = l.maxWithdraw;
+          if (l.minAutoReqAmount !== undefined) {
+            minReqBalanceThreshold = Number(l.minAutoReqAmount || 0);
+            const minInput = document.getElementById("admMinReqBalanceInput");
+            if (minInput && document.activeElement !== minInput) {
+              minInput.value = minReqBalanceThreshold;
+            }
+          }
         }
       });
     }
@@ -838,12 +878,14 @@
       const userCount = Object.keys(usersMap).length;
       const pendDep = Object.values(depositsMap).filter((x) => (x.status || "pending") === "pending").length;
       const pendWd = Object.values(withdrawsMap).filter((x) => (x.status || "pending") === "pending").length;
+      const pendTask = Object.values(tasksMap).filter((x) => (x.status || "pending") === "pending").length;
 
       document.getElementById("kpiTotalUsers").textContent = userCount;
       document.getElementById("usersCountInline").textContent = userCount;
+      document.getElementById("usersCountInfoInline").textContent = userCount;
       document.getElementById("kpiPendingDep").textContent = pendDep;
       document.getElementById("kpiPendingWd").textContent = pendWd;
-      document.getElementById("kpiActiveAgents").textContent = "285";
+      document.getElementById("kpiPendingTasks").textContent = pendTask;
     }
 
     // Deposit Requests Rendering & Approval/Rejection
@@ -975,33 +1017,7 @@
       }
     };
 
-    // Save Editable Referral Note to Firebase
-    document.getElementById("btnSaveReferralNote").addEventListener("click", async () => {
-      try {
-        const noteText = document.getElementById("cfgReferralNote").value.trim();
-        if (!noteText) {
-          return showAlert("refNoteAlert", "রেফার কমিশন নোট খালি রাখা যাবে না।");
-        }
-        await set(ref(db, "settings/referral_note"), noteText);
-        showAlert("refNoteAlert", "রেফারেল কমিশন নোট সফলভাবে সেভ হয়েছে!", "ok");
-      } catch (err) {
-        showAlert("refNoteAlert", "সেভ এরর: " + (err.message || "Error"));
-      }
-    });
-
-    // Helper: Count how many users joined via a user's referral code/phone
-    function getReferralCountForUser(u, allUsers) {
-      if (typeof u.referralCount === "number") return u.referralCount;
-      const myCode = (u.referralCode || u.phone || "").toLowerCase();
-      if (!myCode) return 0;
-      return allUsers.filter(
-        (other) =>
-          other.phone !== u.phone &&
-          (other.referredBy || "").toLowerCase() === myCode
-      ).length;
-    }
-
-    // Users List + Referral Count + Click User Name to Give Commission
+    // Users List + Click User Name to Give Commission
     function renderUsers() {
       const list = Object.values(usersMap);
       const box = document.getElementById("usersListContainer");
@@ -1012,17 +1028,15 @@
 
       box.innerHTML = list
         .map((u) => {
-          const safeName = (u.name || u.phone).replace(/'/g, "\\'");
-          const refCount = getReferralCountForUser(u, list);
+          const safeName = (u.name || u.phone).replace(/'/g, "\'");
           return `
             <div class="item-row">
               <div>
                 <span class="user-click-name" onclick="window.openCommissionFor('${u.phone}', '${safeName}')">
                   ${u.name || "User"}
                 </span>
-                <span class="tag t-refer">মোট রেফার: ${refCount} জন</span>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-                  Phone: ${u.phone} • Email: ${u.email || "-"} • Ref Code: ${u.referralCode || u.phone}
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                  Phone: ${u.phone} • Email: ${u.email || "-"}
                 </div>
               </div>
               <div style="text-align: right;">
@@ -1089,48 +1103,230 @@
       }
     });
 
-    // Render 285 Active Agents List
-    function renderAgentsList(query = "") {
-      const q = query.trim().toLowerCase();
-      const filtered = q
-        ? ACTIVE_AGENTS_285.filter(
-            (a) =>
-              a.name.toLowerCase().includes(q) ||
-              a.id.toLowerCase().includes(q) ||
-              a.district.toLowerCase().includes(q) ||
-              String(a.serial) === q
-          )
-        : ACTIVE_AGENTS_285;
-
-      const box = document.getElementById("agentsListContainer");
-      if (!filtered.length) {
-        box.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">কোনো এজেন্ট পাওয়া যায়নি</div>`;
+    // Work / Task Submissions Check & Approval
+    function renderTasks() {
+      const entries = Object.entries(tasksMap).sort(
+        (a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0)
+      );
+      const box = document.getElementById("tasksListContainer");
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty">কোনো কাজের সাবমিশন পাওয়া যায়নি</div>`;
         return;
       }
 
-      box.innerHTML = filtered
-        .map(
-          (ag) => `
-          <div class="agent-card">
-            <div>
-              <div style="font-weight: 800; font-size: 14px; color: #f8fafc;">
-                #${ag.serial} • ${ag.name}
+      box.innerHTML = entries
+        .map(([id, t]) => {
+          const st = (t.status || "pending").toLowerCase();
+          const badge = st === "approved" ? "t-approved" : st === "rejected" ? "t-rejected" : "t-pending";
+          return `
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 800;">
+                  ${t.userName || t.phone} (${t.phone}) <span class="tag ${badge}">${st}</span>
+                </div>
+                <div style="font-size: 13px; color: #e2e8f0; margin-top: 2px;">কাজ: ${t.title || "-"}</div>
+                <div style="font-size: 12px; color: var(--gold-light);">রিওয়ার্ড: ৳ ${Number(t.reward || 0).toFixed(2)}</div>
               </div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ID: ${ag.id} • ${ag.district} (${ag.phone})
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-green" onclick="window.handleTaskAction('${id}', 'approved')">Approve & Add</button>
+                <button type="button" class="btn-red" onclick="window.handleTaskAction('${id}', 'rejected')">Reject</button>
               </div>
             </div>
-            <span class="tag t-approved" style="margin-left: 0; white-space: nowrap;">
-              ● Working
-            </span>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
-    document.getElementById("agentSearchInput").addEventListener("input", (e) => {
-      renderAgentsList(e.target.value);
+    window.handleTaskAction = async (id, action) => {
+      try {
+        const task = tasksMap[id];
+        if (!task) return;
+        const prevStatus = (task.status || "pending").toLowerCase();
+
+        await update(ref(db, `task_submissions/${id}`), {
+          status: action,
+          checkedAt: Date.now()
+        });
+
+        if (action === "approved" && prevStatus !== "approved") {
+          const u = usersMap[task.phone];
+          if (u) {
+            const reward = Number(task.reward || 0);
+            await update(ref(db, `users/${task.phone}`), {
+              balance: Number(u.balance || 0) + reward,
+              todayCommission: Number(u.todayCommission || 0) + reward,
+              totalCommission: Number(u.totalCommission || 0) + reward
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Task action failed:", err);
+      }
+    };
+
+    document.getElementById("btnAddManualTask").addEventListener("click", async () => {
+      try {
+        const phone = document.getElementById("manualTaskPhone").value.trim();
+        const title = document.getElementById("manualTaskTitle").value.trim();
+        const reward = Number(document.getElementById("manualTaskReward").value);
+        if (!phone || !title || !reward || reward <= 0) {
+          return showAlert("taskAlert", "ফোন নাম্বার, কাজের বিবরণ ও টাকা দিন।");
+        }
+        const u = usersMap[phone];
+        await push(ref(db, "task_submissions"), {
+          phone,
+          userName: u ? u.name : phone,
+          title,
+          reward,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        document.getElementById("manualTaskTitle").value = "";
+        document.getElementById("manualTaskReward").value = "";
+        showAlert("taskAlert", "কাজ সাবমিশন যুক্ত হয়েছে।", "ok");
+      } catch (err) {
+        showAlert("taskAlert", err.message || "Error");
+      }
+    });
+
+    function computeRequestAmountWithLimit(inputAmount, isRandom = false) {
+      const limit = Number(minReqBalanceThreshold || 0);
+      if (isRandom) {
+        const baseUnit = limit > 0 ? limit : 1000;
+        const multiplier = Math.floor(Math.random() * 5) + 1; // 1x, 2x, 3x, 4x, 5x -> e.g. 1000, 2000, 3000, 4000, 5000
+        return baseUnit * multiplier;
+      }
+      const amt = Number(inputAmount || 0);
+      if (limit > 0 && amt < limit) {
+        return limit;
+      }
+      return amt;
+    }
+
+    // Player Request Custom Message + Minimum Message Amount Limit
+    document.getElementById("btnPublishPlayerRequest").addEventListener("click", async () => {
+      try {
+        const reqName = document.getElementById("admReqNameInput").value.trim();
+        const rawAmount = Number(document.getElementById("admReqAmountInput").value || 0);
+        const msgText = document.getElementById("admReqMsgInput").value.trim();
+
+        if (!reqName) return showAlert("playerReqAlert", "রিকোয়েস্ট / মেসেজের নাম লিখুন।");
+        if (rawAmount <= 0 && Number(minReqBalanceThreshold || 0) <= 0) {
+          return showAlert("playerReqAlert", "সঠিক টাকার পরিমাণ (৳) লিখুন।");
+        }
+        if (!msgText) return showAlert("playerReqAlert", "মেসেজ লিখুন।");
+
+        const allPhones = Object.keys(usersMap || {});
+        if (!allPhones.length) {
+          return showAlert("playerReqAlert", "কোনো প্লেয়ার অ্যাকাউন্ট পাওয়া যায়নি।");
+        }
+
+        const finalAmount = computeRequestAmountWithLimit(rawAmount, false);
+        const btn = document.getElementById("btnPublishPlayerRequest");
+        btn.disabled = true;
+        try {
+          const baseTs = Date.now();
+          await Promise.all(
+            allPhones.map((ph) =>
+              push(ref(db, `player_requests/${normPhone(ph)}`), {
+                title: reqName,
+                senderName: reqName,
+                type: "request",
+                source: "REQUEST_QUEUE",
+                amount: finalAmount,
+                note: msgText,
+                status: "pending",
+                createdAt: baseTs
+              })
+            )
+          );
+          document.getElementById("admReqNameInput").value = "";
+          document.getElementById("admReqAmountInput").value = "";
+          document.getElementById("admReqMsgInput").value = "";
+          showAlert(
+            "playerReqAlert",
+            `মোট ${allPhones.length}টি প্লেয়ার অ্যাকাউন্টে ৳${finalAmount} ব্যালেন্স রিকোয়েস্ট মেসেজ পাঠানো হয়েছে!`,
+            "ok"
+          );
+        } finally {
+          btn.disabled = false;
+        }
+      } catch (err) {
+        showAlert("playerReqAlert", err.message || "Error");
+      }
+    });
+
+    // Random Request Messages with Amount >= Admin Limit (e.g. 1000, 2000, 3000...)
+    document.getElementById("btnPushRandomRequests").addEventListener("click", async () => {
+      try {
+        const title =
+          document.getElementById("admRandomReqTitleInput").value.trim() ||
+          "র‍্যান্ডম ব্যালেন্স রিকোয়েস্ট";
+        const note =
+          document.getElementById("admRandomReqMsgInput").value.trim() ||
+          "প্লেয়ার অ্যাকাউন্টের রিকোয়েস্ট বাটনে নির্ধারিত সীমার ওপরের ব্যালেন্স রিকোয়েস্ট এসেছে।";
+
+        const allPhones = Object.keys(usersMap || {});
+        if (!allPhones.length) {
+          return showAlert("playerReqAlert", "কোনো প্লেয়ার অ্যাকাউন্ট পাওয়া যায়নি।");
+        }
+
+        const btn = document.getElementById("btnPushRandomRequests");
+        btn.disabled = true;
+        try {
+          const baseTs = Date.now();
+          const amountsSent = [];
+          await Promise.all(
+            allPhones.map((ph, idx) => {
+              const randAmt = computeRequestAmountWithLimit(0, true);
+              amountsSent.push(randAmt);
+              return push(ref(db, `player_requests/${normPhone(ph)}`), {
+                title,
+                senderName: title,
+                type: "auto",
+                source: "RANDOM_ADMIN_QUEUE",
+                amount: randAmt,
+                note,
+                status: "pending",
+                createdAt: baseTs + idx * 500
+              });
+            })
+          );
+          const uniqueAmts = [...new Set(amountsSent)].sort((a, b) => a - b);
+          showAlert(
+            "playerReqAlert",
+            `র‍্যান্ডম মেসেজ পাঠানো হয়েছে! অ্যামাউন্টগুলো: ৳${uniqueAmts.join(", ৳")}`,
+            "ok"
+          );
+        } finally {
+          btn.disabled = false;
+        }
+      } catch (err) {
+        showAlert("playerReqAlert", err.message || "Error");
+      }
+    });
+
+    document.getElementById("btnSaveMinReqBalance").addEventListener("click", async () => {
+      try {
+        const val = Number(document.getElementById("admMinReqBalanceInput").value);
+        if (Number.isNaN(val) || val < 0) {
+          return showAlert("playerReqAlert", "সঠিক টাকার পরিমাণ (০ বা তার বেশি) লিখুন।");
+        }
+        await update(ref(db, "settings/limits"), {
+          minAutoReqAmount: val,
+          updatedAt: Date.now()
+        });
+        minReqBalanceThreshold = val;
+        showAlert(
+          "playerReqAlert",
+          val > 0
+            ? `মেসেজ অ্যামাউন্ট লিমিট ৳${val} সেভ হয়েছে — এখন ৳${val} এর ওপরে (${val}, ${val * 2}, ${val * 3}...) ব্যালেন্স রিকোয়েস্ট যাবে!`
+            : "মেসেজ অ্যামাউন্ট লিমিট ০ করা হয়েছে।",
+          "ok"
+        );
+      } catch (err) {
+        showAlert("playerReqAlert", err.message || "Error");
+      }
     });
 
     // Payment Numbers Delete / Add + Method Type + Min-Max Limits
@@ -1178,7 +1374,7 @@
         const minWithdraw = Number(document.getElementById("cfgMinWithdraw").value) || 0;
         const maxWithdraw = Number(document.getElementById("cfgMaxWithdraw").value) || 0;
 
-        await set(ref(db, "settings/limits"), {
+        await update(ref(db, "settings/limits"), {
           minDeposit,
           maxDeposit,
           minWithdraw,
@@ -1204,6 +1400,13 @@
         showAlert("authCfgAlert", err.message || "Error");
       }
     });
+
+    // Keep Admin Logged In Across Page Refreshes
+    try {
+      if (localStorage.getItem(SESSION_KEY) === "1") {
+        enterDashboard(false);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
